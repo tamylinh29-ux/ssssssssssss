@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>AllOS Emulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <!-- Dynamic Island -->
+  <div id="island" class="island collapsed" role="region" aria-label="Điều khiển nhanh">
+    <div class="island-compact" id="islandCompact">
+      <span class="dot" id="islandDot"></span>
+      <span class="island-name" id="islandName">Chưa chọn máy ảo</span>
+      <span class="island-cpu" id="islandCpu">CPU 0%</span>
+    </div>
+    <div class="island-expanded" id="islandExpanded">
+      <div class="island-head">
+        <div>
+          <div class="island-title" id="islandTitle">Chưa chọn máy ảo</div>
+          <div class="island-sub" id="islandSub">—</div>
+        </div>
+        <span class="chip" id="islandStatus">Đã tắt</span>
+      </div>
+      <div class="meters">
+        <div class="meter"><label>CPU máy chủ <b id="mCpuTxt">0%</b></label><i><u id="mCpu"></u></i></div>
+        <div class="meter"><label>RAM máy chủ <b id="mRamTxt">0%</b></label><i><u id="mRam"></u></i></div>
+        <div class="meter"><label>CPU máy ảo <b id="mVmCpuTxt">0%</b></label><i><u id="mVmCpu"></u></i></div>
+        <div class="meter"><label>RAM máy ảo <b id="mVmRamTxt">0 MB</b></label><i><u id="mVmRam"></u></i></div>
+      </div>
+      <div class="island-actions">
+        <button class="ibtn" id="iPower" title="Bật / Tắt"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>Bật</span></button>
+        <button class="ibtn" id="iPause" title="Tạm dừng / Tiếp tục"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span>Tạm dừng</span></button>
+        <button class="ibtn" id="iRestart" title="Khởi động lại"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg><span>Khởi động lại</span></button>
+        <button class="ibtn" id="iShot" title="Chụp màn hình máy ảo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg><span>Chụp</span></button>
+        <button class="ibtn" id="iSwitch" title="Chuyển nhanh hệ điều hành"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span>Chuyển OS</span></button>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>AllOS Emulator</h1>
+        <p id="hostLine">Đang đọc thông tin máy…</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="glass-btn" id="themeBtn" title="Sáng / Tối / Tự động">
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span id="themeLabel">Tự động</span>
+      </button>
+      <button class="glass-btn primary" id="newVmBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Máy ảo mới</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel glass" id="listPanel">
+      <div class="panel-head"><h2>Máy ảo</h2><span class="count" id="vmCount">0</span></div>
+      <div id="vmList" class="vm-list"></div>
+      <div class="empty" id="emptyState">
+        <div class="empty-icon"></div>
+        <h3>Chưa có máy ảo nào</h3>
+        <p>Bấm “Máy ảo mới” rồi chọn file .iso, .img, .qcow2, .vmdk hoặc .vdi. Ứng dụng sẽ tự nhận diện hệ điều hành.</p>
+      </div>
+      <div class="qemu-box" id="qemuBox"></div>
+    </section>
+
+    <section class="panel glass" id="detailPanel">
+      <div id="detailEmpty" class="empty big"><h3>Chọn một máy ảo ở bên trái</h3><p>Điều khiển, thông số và nhật ký QEMU sẽ hiện ở đây.</p></div>
+      <div id="detail" class="hidden">
+        <div class="detail-head">
+          <div class="os-badge" id="dBadge">OS</div>
+          <div class="grow">
+            <h2 id="dName">—</h2>
+            <p id="dMeta">—</p>
+          </div>
+          <span class="chip" id="dStatus">Đã tắt</span>
+        </div>
+        <div class="btn-row">
+          <button class="glass-btn primary" id="dStart">Bật</button>
+          <button class="glass-btn" id="dPause">Tạm dừng</button>
+          <button class="glass-btn" id="dResume">Tiếp tục</button>
+          <button class="glass-btn" id="dRestart">Khởi động lại</button>
+          <button class="glass-btn" id="dShutdown">Tắt êm (ACPI)</button>
+          <button class="glass-btn danger" id="dKill">Tắt nóng</button>
+          <button class="glass-btn" id="dFree">Giải phóng RAM</button>
+          <button class="glass-btn" id="dShot">Chụp màn hình</button>
+        </div>
+        <div class="spec-grid" id="specGrid"></div>
+        <div class="btn-row">
+          <button class="glass-btn" id="dEdit">Chỉnh thông số</button>
+          <button class="glass-btn danger" id="dDelete">Xoá máy ảo</button>
+        </div>
+        <div class="console-head"><h3>Nhật ký QEMU (stdout / stderr)</h3><button class="glass-btn small" id="clearLog">Xoá màn hình</button></div>
+        <pre class="console" id="console"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hộp thoại tạo / sửa máy ảo -->
+  <div class="modal hidden" id="vmModal">
+    <div class="sheet glass">
+      <h2 id="modalTitle">Máy ảo mới</h2>
+      <div class="field wide">
+        <label>File ảnh hệ điều hành</label>
+        <div class="file-row">
+          <input id="fImage" type="text" placeholder="Đường dẫn .iso / .img / .qcow2 / .vmdk / .vdi" />
+          <button class="glass-btn" id="browseBtn">Chọn file…</button>
+        </div>
+        <small id="presetNote">Chọn file để tự động nhận diện (Auto-Preset).</small>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Tên</label><input id="fName" type="text" /></div>
+        <div class="field"><label>Hệ điều hành</label><input id="fOs" type="text" /></div>
+        <div class="field"><label>Kiến trúc</label>
+          <select id="fArch"><option value="x86_64">x86_64</option><option value="aarch64">aarch64 (ARM64)</option><option value="riscv64">riscv64</option></select></div>
+        <div class="field"><label>Chuẩn khởi động</label>
+          <select id="fFw"><option value="bios">BIOS (SeaBIOS)</option><option value="uefi">UEFI (OVMF/AAVMF)</option><option value="default">Mặc định QEMU</option></select></div>
+        <div class="field"><label>CPU (nhân)</label><input id="fCpus" type="number" min="1" max="64" /></div>
+        <div class="field"><label>RAM (MB)</label><input id="fRam" type="number" min="128" step="128" /></div>
+        <div class="field"><label>Mẫu CPU</label><input id="fCpu" type="text" /></div>
+        <div class="field"><label>Kiểu máy</label><input id="fMachine" type="text" /></div>
+        <div class="field"><label>Card đồ hoạ</label>
+          <select id="fVga"><option value="std">VGA chuẩn</option><option value="virtio">VirtIO-GPU</option><option value="vmware">VMware SVGA</option><option value="qxl">QXL</option><option value="cirrus">Cirrus</option></select></div>
+        <div class="field"><label>Card mạng</label>
+          <select id="fNet"><option value="e1000">Intel e1000</option><option value="e1000e">Intel e1000e</option><option value="rtl8139">Realtek RTL8139</option><option value="virtio-net-pci">VirtIO-Net</option><option value="vmxnet3">VMware vmxnet3</option></select></div>
+        <div class="field"><label>Giao tiếp ổ đĩa</label>
+          <select id="fDisk"><option value="ide">IDE</option><option value="sata">SATA (AHCI)</option><option value="virtio">VirtIO</option><option value="nvme">NVMe</option><option value="usb">USB</option></select></div>
+        <div class="field"><label>Tăng tốc</label><input id="fAccel" type="text" placeholder="kvm | whpx | hvf | tcg" /></div>
+        <div class="field"><label>Dung lượng ổ ảo (GB, khi cài từ ISO)</label><input id="fDiskGb" type="number" min="1" max="2048" /></div>
+        <div class="field wide"><label>Tham số QEMU thêm (mỗi tham số một dòng)</label><textarea id="fExtra" rows="3"></textarea></div>
+      </div>
+      <div class="btn-row end">
+        <button class="glass-btn" id="modalCancel">Huỷ</button>
+        <button class="glass-btn primary" id="modalSave">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Xem ảnh chụp màn hình -->
+  <div class="modal hidden" id="shotModal">
+    <div class="sheet glass shot">
+      <h2>Ảnh chụp màn hình</h2>
+      <img id="shotImg" alt="Ảnh chụp màn hình máy ảo" />
+      <small id="shotPath"></small>
+      <div class="btn-row end"><button class="glass-btn primary" id="shotClose">Đóng</button></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "allos-emulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AllOS Emulator - Tauri + QEMU",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
